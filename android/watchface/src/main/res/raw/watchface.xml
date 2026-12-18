@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SE1 Monitor - Watch Face Format v1 (Wear OS 4+ / Galaxy Watch 6 compatible)
+  Design: dark AMOLED, charcoal surfaces, cyan (#FF1FE0D0) and green (#FF2EE6A6) accents.
+
+  Metric data is delivered by the SE1 Monitor Wear app (package ir.se1.monitor)
+  through seven complication providers. Each slot is locked to the SE1 provider
+  via DefaultProviderPolicy.primaryProvider so values appear automatically after
+  installing the watch app. Date and watch battery use built-in system providers.
+-->
+<WatchFace width="480" height="480">
+  <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
+  <Metadata key="PREVIEW_TIME" value="12:45:30"/>
+
+  <Scene backgroundColor="#FF000000">
+
+    <!-- Subtle outer technical ring -->
+    <PartDraw x="18" y="18" width="444" height="444" alpha="255">
+      <Variant mode="AMBIENT" target="alpha" value="40"/>
+      <Ellipse x="0" y="0" width="444" height="444">
+        <Stroke thickness="2" color="#FF142329"/>
+      </Ellipse>
+    </PartDraw>
+
+    <!-- Top cyan accent -->
+    <PartDraw x="212" y="29" width="56" height="4" alpha="255">
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <RoundRectangle x="0" y="0" width="56" height="4" cornerRadiusX="2" cornerRadiusY="2">
+        <Fill color="#FF1FE0D0"/>
+      </RoundRectangle>
+    </PartDraw>
+
+    <!-- Brand header -->
+    <PartText x="120" y="38" width="240" height="20">
+      <Variant mode="AMBIENT" target="alpha" value="160"/>
+      <Text align="CENTER">
+        <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#FF1FE0D0">SE1 MONITOR</Font>
+      </Text>
+    </PartText>
+
+    <!-- Large digital clock (separate active and ambient versions) -->
+    <DigitalClock x="0" y="0" width="480" height="480">
+      <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="60" y="58" width="360" height="92" alpha="255">
+        <Variant mode="AMBIENT" target="alpha" value="0"/>
+        <Font family="SYNC_TO_DEVICE" size="78" weight="BOLD" color="#FFFFFFFF"/>
+      </TimeText>
+      <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="60" y="58" width="360" height="92" alpha="0">
+        <Variant mode="AMBIENT" target="alpha" value="235"/>
+        <Font family="SYNC_TO_DEVICE" size="78" weight="LIGHT" color="#FFE6F2F5"/>
+      </TimeText>
+    </DigitalClock>
+
+    <!-- Date (direct Watch Face Format expression, localized) -->
+    <PartText x="100" y="150" width="280" height="24">
+      <Variant mode="AMBIENT" target="alpha" value="180"/>
+      <Text align="CENTER">
+        <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FF9BB0B7">
+          <Template><![CDATA[%s, %02d %s]]><Parameter expression="[DAY_OF_WEEK_S]"/><Parameter expression="[DAY]"/><Parameter expression="[MONTH_S]"/></Template>
+        </Font>
+      </Text>
+    </PartText>
+
+    <!-- Server status indicator: 1.0=ONLINE (green), 0.5=STALE (amber), 0.0=OFFLINE/NO DATA (red) -->
+    <ComplicationSlot x="150" y="175" width="180" height="32" slotId="status"
+        supportedTypes="RANGED_VALUE EMPTY" isCustomizable="FALSE" displayName="Server status">
+      <DefaultProviderPolicy
+          defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+          primaryProvider="ir.se1.monitor/ir.se1.monitor.wear.complications.StatusComplicationService"
+          primaryProviderType="RANGED_VALUE"/>
+      <BoundingBox x="0" y="0" width="180" height="32"/>
+      <Complication type="RANGED_VALUE">
+        <Condition>
+          <Expressions>
+            <Expression name="status_online"><![CDATA[[COMPLICATION.RANGED_VALUE_VALUE] >= 0.75]]></Expression>
+            <Expression name="status_stale"><![CDATA[[COMPLICATION.RANGED_VALUE_VALUE] >= 0.25 && [COMPLICATION.RANGED_VALUE_VALUE] < 0.75]]></Expression>
+          </Expressions>
+          <Compare expression="status_online">
+            <PartDraw x="48" y="11" width="10" height="10">
+              <Ellipse x="0" y="0" width="10" height="10">
+                <Fill color="#FF2EE6A6"/>
+              </Ellipse>
+            </PartDraw>
+            <PartText x="64" y="1" width="96" height="30">
+              <Text align="START">
+                <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#FF2EE6A6">
+                  <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                </Font>
+              </Text>
+            </PartText>
+          </Compare>
+          <Compare expression="status_stale">
+            <PartDraw x="48" y="11" width="10" height="10">
+              <Ellipse x="0" y="0" width="10" height="10">
+                <Fill color="#FFFFC857"/>
+              </Ellipse>
+            </PartDraw>
+            <PartText x="64" y="1" width="96" height="30">
+              <Text align="START">
+                <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#FFFFC857">
+                  <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                </Font>
+              </Text>
+            </PartText>
+          </Compare>
+          <Default>
+            <PartDraw x="48" y="11" width="10" height="10">
+              <Ellipse x="0" y="0" width="10" height="10">
+                <Fill color="#FFFF5C5C"/>
+              </Ellipse>
+            </PartDraw>
+            <PartText x="64" y="1" width="96" height="30">
+              <Text align="START">
+                <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#FFFF5C5C">
+                  <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                </Font>
+              </Text>
+            </PartText>
+          </Default>
+        </Condition>
+      </Complication>
+    </ComplicationSlot>
+
+    <!-- CPU row -->
+    <ComplicationSlot x="132" y="211" width="216" height="35" slotId="cpu"
+        supportedTypes="RANGED_VALUE EMPTY" isCustomizable="FALSE" displayName="CPU usage">
+      <DefaultProviderPolicy
+          defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+          primaryProvider="ir.se1.monitor/ir.se1.monitor.wear.complications.CpuComplicationService"
+          primaryProviderType="RANGED_VALUE"/>
+      <BoundingBox x="0" y="0" width="216" height="35"/>
+      <Complication type="RANGED_VALUE">
+        <PartText x="0" y="0" width="52" height="24">
+          <Variant mode="AMBIENT" target="alpha" value="180"/>
+          <Text align="START">
+            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8FA6AD">CPU</Font>
+          </Text>
+        </PartText>
+        <PartText x="128" y="-2" width="88" height="28">
+          <Text align="END">
+            <Font family="SYNC_TO_DEVICE" size="24" weight="BOLD" color="#FFE6F2F5">
+              <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartDraw x="64" y="26" width="140" height="5" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <Rectangle x="0" y="0" width="140" height="5">
+            <Fill color="#FF1A272E"/>
+          </Rectangle>
+        </PartDraw>
+        <PartDraw x="64" y="26" width="140" height="5" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <Rectangle x="0" y="0" width="140" height="5">
+            <Fill color="#FF1FE0D0"/>
+            <Transform target="width" value="clamp(140.0 * ([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / clamp([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN], 0.001, 1000000.0), 0.0, 140.0)"/>
+          </Rectangle>
+        </PartDraw>
+      </Complication>
+    </ComplicationSlot>
+
+    <!-- RAM row -->
+    <ComplicationSlot x="132" y="247" width="216" height="35" slotId="ram"
+        supportedTypes="RANGED_VALUE EMPTY" isCustomizable="FALSE" displayName="RAM usage">
+      <DefaultProviderPolicy
+          defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+          primaryProvider="ir.se1.monitor/ir.se1.monitor.wear.complications.RamComplicationService"
+          primaryProviderType="RANGED_VALUE"/>
+      <BoundingBox x="0" y="0" width="216" height="35"/>
+      <Complication type="RANGED_VALUE">
+        <PartText x="0" y="0" width="52" height="24">
+          <Variant mode="AMBIENT" target="alpha" value="180"/>
+          <Text align="START">
+            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8FA6AD">RAM</Font>
+          </Text>
+        </PartText>
+        <PartText x="128" y="-2" width="88" height="28">
+          <Text align="END">
+            <Font family="SYNC_TO_DEVICE" size="24" weight="BOLD" color="#FFE6F2F5">
+              <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartDraw x="64" y="26" width="140" height="5" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <Rectangle x="0" y="0" width="140" height="5">
+            <Fill color="#FF1A272E"/>
+          </Rectangle>
+        </PartDraw>
+        <PartDraw x="64" y="26" width="140" height="5" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <Rectangle x="0" y="0" width="140" height="5">
+            <Fill color="#FF2EE6A6"/>
+            <Transform target="width" value="clamp(140.0 * ([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / clamp([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN], 0.001, 1000000.0), 0.0, 140.0)"/>
+          </Rectangle>
+        </PartDraw>
+      </Complication>
+    </ComplicationSlot>
+
+    <!-- Disk row -->
+    <ComplicationSlot x="132" y="283" width="216" height="35" slotId="disk"
+        supportedTypes="RANGED_VALUE EMPTY" isCustomizable="FALSE" displayName="Disk usage">
+      <DefaultProviderPolicy
+          defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+          primaryProvider="ir.se1.monitor/ir.se1.monitor.wear.complications.DiskComplicationService"
+          primaryProviderType="RANGED_VALUE"/>
+      <BoundingBox x="0" y="0" width="216" height="35"/>
+      <Complication type="RANGED_VALUE">
+        <PartText x="0" y="0" width="52" height="24">
+          <Variant mode="AMBIENT" target="alpha" value="180"/>
+          <Text align="START">
+            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FF8FA6AD">DISK</Font>
+          </Text>
+        </PartText>
+        <PartText x="128" y="-2" width="88" height="28">
+          <Text align="END">
+            <Font family="SYNC_TO_DEVICE" size="24" weight="BOLD" color="#FFE6F2F5">
+              <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+            </Font>
+          </Text>
+        </PartText>
+        <PartDraw x="64" y="26" width="140" height="5" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <Rectangle x="0" y="0" width="140" height="5">
+            <Fill color="#FF1A272E"/>
+          </Rectangle>
+        </PartDraw>
+        <PartDraw x="64" y="26" width="140" height="5" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0"/>
+          <Rectangle x="0" y="0" width="140" height="5">
+            <Fill color="#FF1FE0D0"/>
+            <Transform target="width" value="clamp(140.0 * ([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / clamp([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN], 0.001, 1000000.0), 0.0, 140.0)"/>
+          </Rectangle>
+        </PartDraw>
+      </Complication>
+    </ComplicationSlot>
+
+    <!-- Network speed row -->
+    <ComplicationSlot x="132" y="324" width="216" height="27" slotId="net"
+        supportedTypes="SHORT_TEXT EMPTY" isCustomizable="FALSE" displayName="Network speed">
+      <DefaultProviderPolicy
+          defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+          primaryProvider="ir.se1.monitor/ir.se1.monitor.wear.complications.NetComplicationService"
+          primaryProviderType="SHORT_TEXT"/>
+      <BoundingBox x="0" y="0" width="216" height="27"/>
+      <Complication type="SHORT_TEXT">
+        <PartText x="0" y="0" width="48" height="26">
+          <Variant mode="AMBIENT" target="alpha" value="180"/>
+          <Text align="START">
+            <Font family="SYNC_TO_DEVICE" size="16" weight="MEDIUM" color="#FF8FA6AD">NET</Font>
+          </Text>
+        </PartText>
+        <PartText x="40" y="-2" width="176" height="28">
+          <Text align="END">
+            <Font family="SYNC_TO_DEVICE" size="19" weight="MEDIUM" color="#FFE6F2F5">
+              <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+
+    <!-- Uptime row -->
+    <ComplicationSlot x="132" y="353" width="216" height="27" slotId="uptime"
+        supportedTypes="SHORT_TEXT EMPTY" isCustomizable="FALSE" displayName="Server uptime">
+      <DefaultProviderPolicy
+          defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+          primaryProvider="ir.se1.monitor/ir.se1.monitor.wear.complications.UptimeComplicationService"
+          primaryProviderType="SHORT_TEXT"/>
+      <BoundingBox x="0" y="0" width="216" height="27"/>
+      <Complication type="SHORT_TEXT">
+        <PartText x="0" y="0" width="72" height="26">
+          <Variant mode="AMBIENT" target="alpha" value="180"/>
+          <Text align="START">
+            <Font family="SYNC_TO_DEVICE" size="16" weight="MEDIUM" color="#FF8FA6AD">UPTIME</Font>
+          </Text>
+        </PartText>
+        <PartText x="60" y="-2" width="156" height="28">
+          <Text align="END">
+            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFE6F2F5">
+              <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+
+    <!-- Last successful sync row -->
+    <ComplicationSlot x="132" y="382" width="216" height="27" slotId="sync"
+        supportedTypes="SHORT_TEXT EMPTY" isCustomizable="FALSE" displayName="Last sync">
+      <DefaultProviderPolicy
+          defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+          primaryProvider="ir.se1.monitor/ir.se1.monitor.wear.complications.SyncComplicationService"
+          primaryProviderType="SHORT_TEXT"/>
+      <BoundingBox x="0" y="0" width="216" height="27"/>
+      <Complication type="SHORT_TEXT">
+        <PartText x="0" y="0" width="48" height="26">
+          <Variant mode="AMBIENT" target="alpha" value="180"/>
+          <Text align="START">
+            <Font family="SYNC_TO_DEVICE" size="16" weight="MEDIUM" color="#FF8FA6AD">SYNC</Font>
+          </Text>
+        </PartText>
+        <PartText x="40" y="-2" width="176" height="28">
+          <Text align="END">
+            <Font family="SYNC_TO_DEVICE" size="18" weight="MEDIUM" color="#FFE6F2F5">
+              <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+
+    <!-- Watch battery (direct Watch Face Format expression) -->
+    <PartText x="140" y="414" width="200" height="24">
+      <Variant mode="AMBIENT" target="alpha" value="160"/>
+      <Text align="CENTER">
+        <Font family="SYNC_TO_DEVICE" size="15" weight="MEDIUM" color="#FF7F949B">
+          <Template><![CDATA[BAT %d%%]]><Parameter expression="[BATTERY_PERCENT]"/></Template>
+        </Font>
+      </Text>
+    </PartText>
+
+  </Scene>
+</WatchFace>

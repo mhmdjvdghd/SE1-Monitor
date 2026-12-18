@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="se1_bg">#FF070A0C</color>
+    <color name="se1_surface">#FF10161A</color>
+    <color name="se1_cyan">#FF1FE0D0</color>
+    <color name="se1_green">#FF2EE6A6</color>
+    <color name="se1_text">#FFE6F2F5</color>
+    <color name="se1_muted">#FF8FA6AD</color>
+    <color name="se1_amber">#FFFFC857</color>
+    <color name="se1_red">#FFFF5C5C</color>
+    <color name="ic_launcher_background">#FF071013</color>
+</resources>

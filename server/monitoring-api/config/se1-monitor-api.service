@@ -1,0 +1,39 @@
+[Unit]
+Description=SE1 Monitor lightweight metrics API
+Documentation=https://github.com/mhmdjvdghd/SE1-Monitor
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=se1-monitor
+Group=se1-monitor
+WorkingDirectory=/opt/se1-monitor
+EnvironmentFile=-/etc/se1-monitor/api.env
+ExecStart=/usr/bin/python3 /opt/se1-monitor/run.py
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+
+# Hardening: only loopback port, read-only code, no privilege escalation.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictAddressFamilies=AF_INET AF_INET6
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+MemoryMax=64M
+CPUQuota=15%
+TasksMax=16
+
+[Install]
+WantedBy=multi-user.target

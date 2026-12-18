@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SE1Monitor" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/se1_cyan</item>
+        <item name="colorOnPrimary">@color/se1_on_primary</item>
+        <item name="colorSecondary">@color/se1_green</item>
+        <item name="colorOnSecondary">@color/se1_on_primary</item>
+        <item name="android:colorBackground">@color/se1_bg</item>
+        <item name="colorSurface">@color/se1_surface</item>
+        <item name="colorOnSurface">@color/se1_text</item>
+        <item name="colorOnBackground">@color/se1_text</item>
+        <item name="colorSurfaceVariant">@color/se1_surface2</item>
+        <item name="colorOnSurfaceVariant">@color/se1_muted</item>
+        <item name="colorOutline">@color/se1_outline</item>
+        <item name="android:statusBarColor">@color/se1_bg</item>
+        <item name="android:navigationBarColor">@color/se1_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

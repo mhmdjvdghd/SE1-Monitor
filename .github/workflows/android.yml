@@ -1,0 +1,167 @@
+name: Build SE1 Monitor
+
+on:
+  push:
+    branches: [main, development]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: se1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server-tests:
+    name: Monitoring API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run monitoring API unit and HTTP tests
+        working-directory: server/monitoring-api
+        run: |
+          python3 -m py_compile se1_metrics.py se1_server.py run.py
+          python3 -m unittest discover -s tests -v
+
+  android-build:
+    name: Build signed APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Validate Watch Face Format XML
+        run: bash tools/validate_wff.sh
+
+      - name: Report Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" || true
+          ls "$ANDROID_HOME/build-tools" || true
+
+      - name: Ensure SDK packages
+        run: |
+          set -uo pipefail
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKM" ]; then
+            ( yes | "$SDKM" --licenses ) >/dev/null 2>&1 || true
+            ( yes | "$SDKM" "platforms;android-36" "build-tools;36.0.0" ) >/dev/null 2>&1 || true
+          fi
+          echo "platforms:"; ls "$ANDROID_HOME/platforms" || true
+          echo "build-tools:"; ls "$ANDROID_HOME/build-tools" || true
+
+      - name: Decode signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.SE1_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -n "${KEYSTORE_B64:-}" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/se1-release.p12"
+            chmod 600 "$RUNNER_TEMP/se1-release.p12"
+            echo "SIGNING_READY=true" >> "$GITHUB_ENV"
+          else
+            echo "SIGNING_READY=false" >> "$GITHUB_ENV"
+            echo "::warning::Signing secrets are not configured; building debug APKs instead."
+          fi
+
+      - name: Build companion, Wear app, watch face and run unit tests
+        working-directory: android
+        env:
+          SE1_KEYSTORE_PASSWORD: ${{ secrets.SE1_KEYSTORE_PASSWORD }}
+          SE1_KEY_ALIAS: ${{ secrets.SE1_KEY_ALIAS }}
+          SE1_KEY_PASSWORD: ${{ secrets.SE1_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          if [ "$SIGNING_READY" = "true" ]; then
+            export SE1_KEYSTORE_PATH="$RUNNER_TEMP/se1-release.p12"
+            export SE1_KEYSTORE_TYPE=PKCS12
+            ./gradlew :shared:testDebugUnitTest :companion:assembleRelease :wear:assembleRelease :watchface:assembleRelease --no-daemon --stacktrace
+          else
+            ./gradlew :shared:testDebugUnitTest :companion:assembleDebug :wear:assembleDebug :watchface:assembleDebug --no-daemon --stacktrace
+          fi
+
+      - name: Verify APKs, manifests, SDK levels and signatures
+        run: |
+          set -euo pipefail
+          COMPANION="$(find android/companion/build/outputs/apk -name '*.apk' | sort | head -n 1)"
+          WEAR="$(find android/wear/build/outputs/apk -name '*.apk' | sort | head -n 1)"
+          WATCHFACE="$(find android/watchface/build/outputs/apk -name '*.apk' | sort | head -n 1)"
+          test -s "$COMPANION"; test -s "$WEAR"; test -s "$WATCHFACE"
+          echo "companion=$COMPANION"; echo "wear=$WEAR"; echo "watchface=$WATCHFACE"
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          echo "Using build-tools: $BT"
+
+          "$BT/aapt2" dump badging "$COMPANION" > "$RUNNER_TEMP/companion-badging.txt"
+          "$BT/aapt2" dump badging "$WEAR" > "$RUNNER_TEMP/wear-badging.txt"
+          "$BT/aapt2" dump badging "$WATCHFACE" > "$RUNNER_TEMP/watchface-badging.txt"
+          head -n 8 "$RUNNER_TEMP/companion-badging.txt"
+          head -n 8 "$RUNNER_TEMP/wear-badging.txt"
+          head -n 8 "$RUNNER_TEMP/watchface-badging.txt"
+
+          grep -q "package: name='ir.se1.monitor'" "$RUNNER_TEMP/companion-badging.txt"
+          grep -q "uses-permission: name='android.permission.INTERNET'" "$RUNNER_TEMP/companion-badging.txt"
+          grep -q "sdkVersion:'26'" "$RUNNER_TEMP/companion-badging.txt"
+          grep -q "package: name='ir.se1.monitor'" "$RUNNER_TEMP/wear-badging.txt"
+          grep -q "uses-feature: name='android.hardware.type.watch'" "$RUNNER_TEMP/wear-badging.txt"
+          grep -q "sdkVersion:'30'" "$RUNNER_TEMP/wear-badging.txt"
+          grep -q "package: name='ir.se1.monitor.face'" "$RUNNER_TEMP/watchface-badging.txt"
+          grep -q "sdkVersion:'33'" "$RUNNER_TEMP/watchface-badging.txt"
+
+          unzip -l "$WATCHFACE" | grep -q "res/raw/watchface.xml"
+          unzip -l "$WATCHFACE" | grep -q "xml/watch_face_info.xml"
+          "$BT/aapt2" dump xmltree "$WATCHFACE" --file AndroidManifest.xml > "$RUNNER_TEMP/watchface-manifest.txt"
+          grep -q "com.google.wear.watchface.format.version" "$RUNNER_TEMP/watchface-manifest.txt"
+          grep -q "hasCode" "$RUNNER_TEMP/watchface-manifest.txt"
+
+          mkdir -p "$RUNNER_TEMP/out"
+          cp "$COMPANION" "$RUNNER_TEMP/out/se1-monitor-companion.apk"
+          cp "$WEAR" "$RUNNER_TEMP/out/se1-monitor-wear.apk"
+          cp "$WATCHFACE" "$RUNNER_TEMP/out/se1-monitor-watchface.apk"
+
+          for apk in "$RUNNER_TEMP"/out/*.apk; do
+            echo "== $apk"
+            "$BT/apksigner" verify --verbose --print-certs "$apk" | head -n 12
+          done
+          (cd "$RUNNER_TEMP/out" && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: se1-monitor-apks
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android-build, server-tests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: se1-monitor-apks
+          path: dist
+      - name: Create release with APK assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ls -l dist
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "SE1 Monitor ${GITHUB_REF_NAME}" \
+            --notes "Automated build from commit ${GITHUB_SHA}. Artifacts include the phone companion, Wear OS app and Watch Face Format watch face APKs, signed with the repository release key." \
+            --verify-tag

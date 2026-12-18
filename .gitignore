@@ -1,0 +1,29 @@
+# Secrets and local deployment state (never commit)
+secrets/
+*.p12
+*.jks
+*.keystore
+local.properties
+api-token
+.env
+*.env
+
+# Build output
+.gradle/
+**/build/
+android/.gradle/
+*.apk
+*.aab
+*.iml
+.idea/
+captures/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
