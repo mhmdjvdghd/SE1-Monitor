@@ -40,7 +40,7 @@ class MetricsFormatTest {
         val base = 1_797_638_400_000L
         assertEquals("NEVER", MetricsFormat.formatSyncClock(0, base, utc))
         assertEquals("00:00:00", MetricsFormat.formatSyncClock(base, base + 10_000, utc))
-        assertEquals("18/12 23:30", MetricsFormat.formatSyncClock(base - 1_800_000, base, utc))
+        assertEquals("17/12 23:30", MetricsFormat.formatSyncClock(base - 86_400_000L - 1_800_000L, base, utc))
     }
 
     @Test

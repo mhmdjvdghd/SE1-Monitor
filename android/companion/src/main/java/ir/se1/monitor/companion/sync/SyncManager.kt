@@ -109,7 +109,7 @@ object SyncManager {
 
         val error = result.error ?: "Request failed"
         val offlinePayload = SyncPayload.offlinePayload(
-            previousPayload = previousPayload,
+            lastSuccessPayload = previousPayload,
             serverName = settings.serverName,
             staleAfterSeconds = settings.staleAfterSeconds,
             nowMs = now,

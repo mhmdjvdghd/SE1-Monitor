@@ -1,0 +1,16 @@
+SE1 Monitor
+Copyright 2026 SE1 Monitor contributors
+
+This product was developed using architectural patterns and reference
+implementations from the Android Wear OS Samples project
+(https://github.com/android/wear-os-samples), Copyright The Android Open
+Source Project, licensed under the Apache License, Version 2.0.
+
+Watch Face Format XML validation in CI uses the official validator from
+google/watchface (https://github.com/google/watchface), Copyright Google LLC
+and Samsung Electronics Co., Ltd., licensed under the Apache License, Version 2.0.
+The validator is downloaded at build time and is not bundled in this repository.
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied.
