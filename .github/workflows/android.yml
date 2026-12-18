@@ -108,27 +108,49 @@ jobs:
           head -n 8 "$RUNNER_TEMP/wear-badging.txt"
           head -n 8 "$RUNNER_TEMP/watchface-badging.txt"
 
-          grep -q "package: name='ir.se1.monitor'" "$RUNNER_TEMP/companion-badging.txt"
-          grep -q "uses-permission: name='android.permission.INTERNET'" "$RUNNER_TEMP/companion-badging.txt"
-          grep -q "minSdkVersion:'26'" "$RUNNER_TEMP/companion-badging.txt"
-          grep -q "package: name='ir.se1.monitor'" "$RUNNER_TEMP/wear-badging.txt"
-          grep -q "uses-feature: name='android.hardware.type.watch'" "$RUNNER_TEMP/wear-badging.txt"
-          grep -q "minSdkVersion:'30'" "$RUNNER_TEMP/wear-badging.txt"
-          grep -q "package: name='ir.se1.monitor.face'" "$RUNNER_TEMP/watchface-badging.txt"
-          grep -q "minSdkVersion:'33'" "$RUNNER_TEMP/watchface-badging.txt"
-          grep -q "property: name='com.google.wear.watchface.format.version' value='1'" "$RUNNER_TEMP/watchface-badging.txt"
+          assert_contains() {
+            local file="$1" needle="$2" label="$3"
+            if grep -qF -- "$needle" "$file"; then
+              echo "OK: $label"
+            else
+              echo "ASSERT FAILED: $label (missing: $needle)"
+              echo "--- $file ---"
+              sed -n '1,160p' "$file"
+              exit 1
+            fi
+          }
+          assert_zip_contains() {
+            local apk="$1" needle="$2" label="$3"
+            if unzip -l "$apk" | grep -qF -- "$needle"; then
+              echo "OK: $label"
+            else
+              echo "ASSERT FAILED: $label (missing in APK: $needle)"
+              unzip -l "$apk" | head -n 80
+              exit 1
+            fi
+          }
 
-          unzip -l "$WATCHFACE" | grep -q "res/raw/watchface.xml"
-          unzip -l "$WATCHFACE" | grep -q "xml/watch_face_info.xml"
+          assert_contains "$RUNNER_TEMP/companion-badging.txt" "package: name='ir.se1.monitor'" "companion package"
+          assert_contains "$RUNNER_TEMP/companion-badging.txt" "uses-permission: name='android.permission.INTERNET'" "companion INTERNET permission"
+          assert_contains "$RUNNER_TEMP/companion-badging.txt" "minSdkVersion:'26'" "companion minSdk 26"
+          assert_contains "$RUNNER_TEMP/wear-badging.txt" "package: name='ir.se1.monitor'" "wear package"
+          assert_contains "$RUNNER_TEMP/wear-badging.txt" "uses-feature: name='android.hardware.type.watch'" "wear watch feature"
+          assert_contains "$RUNNER_TEMP/wear-badging.txt" "minSdkVersion:'30'" "wear minSdk 30"
+          assert_contains "$RUNNER_TEMP/watchface-badging.txt" "package: name='ir.se1.monitor.face'" "watchface package"
+          assert_contains "$RUNNER_TEMP/watchface-badging.txt" "minSdkVersion:'33'" "watchface minSdk 33"
+          assert_contains "$RUNNER_TEMP/watchface-badging.txt" "property: name='com.google.wear.watchface.format.version' value='1'" "WFF format version 1"
+
+          assert_zip_contains "$WATCHFACE" "res/raw/watchface.xml" "watchface raw XML packaged"
+          assert_zip_contains "$WATCHFACE" "xml/watch_face_info.xml" "watchface info XML packaged"
           "$BT/aapt2" dump xmltree "$WATCHFACE" --file AndroidManifest.xml > "$RUNNER_TEMP/watchface-manifest.txt"
-          grep -q "com.google.wear.watchface.format.version" "$RUNNER_TEMP/watchface-manifest.txt"
-          grep -q "hasCode" "$RUNNER_TEMP/watchface-manifest.txt"
+          assert_contains "$RUNNER_TEMP/watchface-manifest.txt" "com.google.wear.watchface.format.version" "WFF manifest property"
+          assert_contains "$RUNNER_TEMP/watchface-manifest.txt" "hasCode" "WFF manifest hasCode"
           "$BT/aapt2" dump xmltree "$WEAR" --file AndroidManifest.xml > "$RUNNER_TEMP/wear-manifest.txt"
-          grep -q "ACTION_COMPLICATION_UPDATE_REQUEST" "$RUNNER_TEMP/wear-manifest.txt"
-          grep -q "com.google.android.gms.wearable.DATA_CHANGED" "$RUNNER_TEMP/wear-manifest.txt"
+          assert_contains "$RUNNER_TEMP/wear-manifest.txt" "ACTION_COMPLICATION_UPDATE_REQUEST" "wear complication service action"
+          assert_contains "$RUNNER_TEMP/wear-manifest.txt" "com.google.android.gms.wearable.DATA_CHANGED" "wear Data Layer listener"
           "$BT/aapt2" dump xmltree "$COMPANION" --file AndroidManifest.xml > "$RUNNER_TEMP/companion-manifest.txt"
-          grep -q "com.google.android.gms.wearable.MESSAGE_RECEIVED" "$RUNNER_TEMP/companion-manifest.txt"
-          grep -q "android.permission.INTERNET" "$RUNNER_TEMP/companion-manifest.txt"
+          assert_contains "$RUNNER_TEMP/companion-manifest.txt" "com.google.android.gms.wearable.MESSAGE_RECEIVED" "companion Data Layer message listener"
+          assert_contains "$RUNNER_TEMP/companion-manifest.txt" "android.permission.INTERNET" "companion manifest INTERNET permission"
 
           mkdir -p "$RUNNER_TEMP/out"
           cp "$COMPANION" "$RUNNER_TEMP/out/se1-monitor-companion.apk"
@@ -142,11 +164,12 @@ jobs:
           (cd "$RUNNER_TEMP/out" && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
 
       - name: Upload APKs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: se1-monitor-apks
           path: ${{ runner.temp }}/out/*
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 30
 
   release:
