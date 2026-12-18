@@ -62,9 +62,9 @@
 
     <!-- Server status indicator: 1.0=ONLINE (green), 0.5=STALE (amber), 0.0=OFFLINE/NO DATA (red) -->
     <ComplicationSlot x="150" y="175" width="180" height="32" slotId="status"
-        supportedTypes="RANGED_VALUE EMPTY" isCustomizable="FALSE" displayName="Server status">
+        supportedTypes="RANGED_VALUE" isCustomizable="FALSE" displayName="Server status">
       <DefaultProviderPolicy
-          defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+          defaultSystemProvider="EMPTY" defaultSystemProviderType="RANGED_VALUE"
           primaryProvider="ir.se1.monitor/ir.se1.monitor.wear.complications.StatusComplicationService"
           primaryProviderType="RANGED_VALUE"/>
       <BoundingBox x="0" y="0" width="180" height="32"/>
@@ -122,9 +122,9 @@
 
     <!-- CPU row -->
     <ComplicationSlot x="132" y="211" width="216" height="35" slotId="cpu"
-        supportedTypes="RANGED_VALUE EMPTY" isCustomizable="FALSE" displayName="CPU usage">
+        supportedTypes="RANGED_VALUE" isCustomizable="FALSE" displayName="CPU usage">
       <DefaultProviderPolicy
-          defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+          defaultSystemProvider="EMPTY" defaultSystemProviderType="RANGED_VALUE"
           primaryProvider="ir.se1.monitor/ir.se1.monitor.wear.complications.CpuComplicationService"
           primaryProviderType="RANGED_VALUE"/>
       <BoundingBox x="0" y="0" width="216" height="35"/>
@@ -160,9 +160,9 @@
 
     <!-- RAM row -->
     <ComplicationSlot x="132" y="247" width="216" height="35" slotId="ram"
-        supportedTypes="RANGED_VALUE EMPTY" isCustomizable="FALSE" displayName="RAM usage">
+        supportedTypes="RANGED_VALUE" isCustomizable="FALSE" displayName="RAM usage">
       <DefaultProviderPolicy
-          defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+          defaultSystemProvider="EMPTY" defaultSystemProviderType="RANGED_VALUE"
           primaryProvider="ir.se1.monitor/ir.se1.monitor.wear.complications.RamComplicationService"
           primaryProviderType="RANGED_VALUE"/>
       <BoundingBox x="0" y="0" width="216" height="35"/>
@@ -198,9 +198,9 @@
 
     <!-- Disk row -->
     <ComplicationSlot x="132" y="283" width="216" height="35" slotId="disk"
-        supportedTypes="RANGED_VALUE EMPTY" isCustomizable="FALSE" displayName="Disk usage">
+        supportedTypes="RANGED_VALUE" isCustomizable="FALSE" displayName="Disk usage">
       <DefaultProviderPolicy
-          defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+          defaultSystemProvider="EMPTY" defaultSystemProviderType="RANGED_VALUE"
           primaryProvider="ir.se1.monitor/ir.se1.monitor.wear.complications.DiskComplicationService"
           primaryProviderType="RANGED_VALUE"/>
       <BoundingBox x="0" y="0" width="216" height="35"/>
@@ -236,9 +236,9 @@
 
     <!-- Network speed row -->
     <ComplicationSlot x="132" y="324" width="216" height="27" slotId="net"
-        supportedTypes="SHORT_TEXT EMPTY" isCustomizable="FALSE" displayName="Network speed">
+        supportedTypes="SHORT_TEXT" isCustomizable="FALSE" displayName="Network speed">
       <DefaultProviderPolicy
-          defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+          defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT"
           primaryProvider="ir.se1.monitor/ir.se1.monitor.wear.complications.NetComplicationService"
           primaryProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="216" height="27"/>
@@ -261,9 +261,9 @@
 
     <!-- Uptime row -->
     <ComplicationSlot x="132" y="353" width="216" height="27" slotId="uptime"
-        supportedTypes="SHORT_TEXT EMPTY" isCustomizable="FALSE" displayName="Server uptime">
+        supportedTypes="SHORT_TEXT" isCustomizable="FALSE" displayName="Server uptime">
       <DefaultProviderPolicy
-          defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+          defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT"
           primaryProvider="ir.se1.monitor/ir.se1.monitor.wear.complications.UptimeComplicationService"
           primaryProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="216" height="27"/>
@@ -286,9 +286,9 @@
 
     <!-- Last successful sync row -->
     <ComplicationSlot x="132" y="382" width="216" height="27" slotId="sync"
-        supportedTypes="SHORT_TEXT EMPTY" isCustomizable="FALSE" displayName="Last sync">
+        supportedTypes="SHORT_TEXT" isCustomizable="FALSE" displayName="Last sync">
       <DefaultProviderPolicy
-          defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"
+          defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT"
           primaryProvider="ir.se1.monitor/ir.se1.monitor.wear.complications.SyncComplicationService"
           primaryProviderType="SHORT_TEXT"/>
       <BoundingBox x="0" y="0" width="216" height="27"/>
