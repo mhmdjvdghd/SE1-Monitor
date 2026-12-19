@@ -41,7 +41,7 @@ def main() -> None:
     d.rounded_rectangle((212, 29, 212 + 56, 29 + 4), radius=2, fill=CYAN)
 
     # Header
-    d.text((240, 48), "SE1 MONITOR", font=font(FONT_BOLD, 15), fill=CYAN, anchor="mm")
+    d.text((240, 48), "SERVER MONITOR", font=font(FONT_BOLD, 14), fill=CYAN, anchor="mm")
 
     # Time
     d.text((240, 104), "12:45", font=font(FONT_BOLD, 78), fill=(255, 255, 255), anchor="mm")

@@ -47,7 +47,7 @@ class MainActivity : Activity() {
     private fun render() {
         val snapshot = WatchMetricsStore.load(this)
         val state = snapshot.state()
-        binding.serverNameText.text = "${snapshot.serverName.ifBlank { MetricsFormat.DEFAULT_SERVER_NAME }} \u2022 Ubuntu VPS"
+        binding.serverNameText.text = snapshot.serverName.ifBlank { MetricsFormat.DEFAULT_SERVER_NAME }
         binding.statusText.text = state.wireText
         binding.statusText.setTextColor(
             when (state) {
@@ -60,7 +60,7 @@ class MainActivity : Activity() {
         binding.lastSyncText.text =
             "Last successful sync: ${MetricsFormat.formatTimestamp(snapshot.lastSyncMs)}"
         binding.metricsText.text = if (!snapshot.hasMetrics) {
-            "Waiting for first sync.\nOpen SE1 Monitor on the phone while the watch is connected."
+            "Waiting for first sync.\nOpen Server Monitor on the phone while the watch is connected."
         } else {
             buildString {
                 appendLine(

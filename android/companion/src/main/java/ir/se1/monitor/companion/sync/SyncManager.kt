@@ -1,11 +1,14 @@
 package ir.se1.monitor.companion.sync
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.util.Log
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import ir.se1.monitor.companion.data.SecureTokenStore
+import ir.se1.monitor.companion.data.ServerConfig
+import ir.se1.monitor.companion.data.ServerRepository
 import ir.se1.monitor.companion.data.SettingsStore
 import ir.se1.monitor.companion.network.ApiClient
 import ir.se1.monitor.companion.widget.Se1WidgetProvider
@@ -21,7 +24,7 @@ data class SyncOutcome(
     val retryable: Boolean,
 )
 
-data class SyncState(
+data class ServerSyncState(
     val lastSuccessPayload: String?,
     val lastSyncMs: Long,
     val lastResult: String,
@@ -29,80 +32,147 @@ data class SyncState(
     val lastLatencyMs: Long,
 )
 
+data class SyncAllOutcome(
+    val outcomes: Map<String, SyncOutcome>,
+    val message: String,
+    val allSuccess: Boolean,
+)
+
 object SyncManager {
     private const val TAG = "SE1SyncManager"
     private const val PHONE_PREFS = "se1_monitor_phone"
-    const val PREF_LAST_SUCCESS_PAYLOAD = "last_success_payload"
-    const val PREF_LAST_SYNC_MS = "last_sync_ms"
-    const val PREF_LAST_RESULT = "last_result"
-    const val PREF_LAST_ERROR = "last_error"
-    const val PREF_LAST_LATENCY_MS = "last_latency_ms"
+    private const val FIELD_PAYLOAD = "last_success_payload"
+    private const val FIELD_SYNC_MS = "last_sync_ms"
+    private const val FIELD_RESULT = "last_result"
+    private const val FIELD_ERROR = "last_error"
+    private const val FIELD_LATENCY = "last_latency_ms"
 
-    fun loadState(context: Context): SyncState {
-        val prefs = context.getSharedPreferences(PHONE_PREFS, Context.MODE_PRIVATE)
-        return SyncState(
-            lastSuccessPayload = prefs.getString(PREF_LAST_SUCCESS_PAYLOAD, null),
-            lastSyncMs = prefs.getLong(PREF_LAST_SYNC_MS, 0L),
-            lastResult = prefs.getString(PREF_LAST_RESULT, "never") ?: "never",
-            lastError = prefs.getString(PREF_LAST_ERROR, "") ?: "",
-            lastLatencyMs = prefs.getLong(PREF_LAST_LATENCY_MS, 0L),
+    private fun stateKey(serverId: String, field: String): String = "server_${serverId}_$field"
+
+    fun loadState(context: Context, serverId: String): ServerSyncState {
+        val prefs = context.applicationContext.getSharedPreferences(PHONE_PREFS, Context.MODE_PRIVATE)
+        migrateLegacyStateIfNeeded(prefs, serverId)
+        return ServerSyncState(
+            lastSuccessPayload = prefs.getString(stateKey(serverId, FIELD_PAYLOAD), null),
+            lastSyncMs = prefs.getLong(stateKey(serverId, FIELD_SYNC_MS), 0L),
+            lastResult = prefs.getString(stateKey(serverId, FIELD_RESULT), "never") ?: "never",
+            lastError = prefs.getString(stateKey(serverId, FIELD_ERROR), "") ?: "",
+            lastLatencyMs = prefs.getLong(stateKey(serverId, FIELD_LATENCY), 0L),
         )
     }
 
-    fun summary(context: Context): MetricsSummary? =
-        MetricsSummary.fromPayload(loadState(context).lastSuccessPayload)
+    private fun migrateLegacyStateIfNeeded(prefs: SharedPreferences, serverId: String) {
+        if (serverId != ServerRepository.DEFAULT_SERVER_ID) return
+        if (prefs.contains(stateKey(serverId, FIELD_RESULT)) || !prefs.contains(FIELD_RESULT)) return
+        val edit = prefs.edit()
+        prefs.getString(FIELD_PAYLOAD, null)?.let {
+            edit.putString(stateKey(serverId, FIELD_PAYLOAD), it)
+        }
+        edit.putLong(stateKey(serverId, FIELD_SYNC_MS), prefs.getLong(FIELD_SYNC_MS, 0L))
+        edit.putString(stateKey(serverId, FIELD_RESULT), prefs.getString(FIELD_RESULT, "never") ?: "never")
+        edit.putString(stateKey(serverId, FIELD_ERROR), prefs.getString(FIELD_ERROR, "") ?: "")
+        edit.putLong(stateKey(serverId, FIELD_LATENCY), prefs.getLong(FIELD_LATENCY, 0L))
+        edit.apply()
+    }
 
-    fun syncNow(context: Context): SyncOutcome {
+    fun summary(context: Context, serverId: String): MetricsSummary? =
+        MetricsSummary.fromPayload(loadState(context, serverId).lastSuccessPayload)
+
+    fun syncServer(context: Context, serverId: String): SyncOutcome {
+        val appContext = context.applicationContext
+        val server = ServerRepository.getServer(appContext, serverId)
+            ?: return SyncOutcome(false, "Server not found", null, null, 0, retryable = false)
+        val activeId = ServerRepository.activeServerId(appContext)
+        return syncServerInternal(appContext, server, pushToWatch = server.id == activeId)
+    }
+
+    fun syncAll(context: Context): SyncAllOutcome {
+        val appContext = context.applicationContext
+        val servers = ServerRepository.loadServers(appContext)
+        if (servers.isEmpty()) {
+            return SyncAllOutcome(emptyMap(), "No server configured", false)
+        }
+        val activeId = ServerRepository.activeServerId(appContext)
+        val outcomes = LinkedHashMap<String, SyncOutcome>()
+        for (server in servers) {
+            outcomes[server.id] = syncServerInternal(appContext, server, pushToWatch = server.id == activeId)
+        }
+        val online = outcomes.values.count { it.success }
+        val allSuccess = online == outcomes.size
+        val message = when {
+            outcomes.size == 1 -> outcomes.values.first().message
+            allSuccess -> "Synced ${outcomes.size} servers \u2022 all online"
+            else -> "Synced ${outcomes.size} servers \u2022 $online online, ${outcomes.size - online} failed"
+        }
+        return SyncAllOutcome(outcomes, message, allSuccess)
+    }
+
+    private fun syncServerInternal(
+        context: Context,
+        server: ServerConfig,
+        pushToWatch: Boolean,
+    ): SyncOutcome {
         val appContext = context.applicationContext
         val settings = SettingsStore.load(appContext)
-        val token = SecureTokenStore(appContext).getToken()
-        if (token.isNullOrBlank()) {
-            return SyncOutcome(false, "API token is not configured", null, null, 0, retryable = false)
-        }
-        MetricsFormat.validateEndpoint(settings.apiUrl)?.let { error ->
-            return SyncOutcome(false, error, null, null, 0, retryable = false)
-        }
-
-        val result = ApiClient.fetchMetrics(settings.apiUrl, token)
         val now = System.currentTimeMillis()
         val prefs = appContext.getSharedPreferences(PHONE_PREFS, Context.MODE_PRIVATE)
-        val previousPayload = prefs.getString(PREF_LAST_SUCCESS_PAYLOAD, null)
+        val existing = loadState(appContext, server.id)
+        val token = SecureTokenStore(appContext).getToken(server.id)
 
+        fun fail(
+            message: String,
+            resultKind: String,
+            retryable: Boolean,
+            latencyMs: Long,
+        ): SyncOutcome {
+            val offlinePayload = SyncPayload.offlinePayload(
+                lastSuccessPayload = existing.lastSuccessPayload,
+                serverName = server.name,
+                staleAfterSeconds = settings.staleAfterSeconds,
+                nowMs = now,
+            )
+            if (pushToWatch) pushToWatch(appContext, offlinePayload)
+            prefs.edit()
+                .putString(stateKey(server.id, FIELD_RESULT), resultKind)
+                .putString(stateKey(server.id, FIELD_ERROR), message)
+                .putLong(stateKey(server.id, FIELD_LATENCY), latencyMs)
+                .apply()
+            Se1WidgetProvider.updateAll(appContext)
+            return SyncOutcome(false, message, null, null, latencyMs, retryable)
+        }
+
+        if (token.isNullOrBlank()) {
+            return fail("API token is not configured for ${server.name}", "error", retryable = false, latencyMs = 0)
+        }
+        MetricsFormat.validateEndpoint(server.apiUrl)?.let { error ->
+            return fail(error, "error", retryable = false, latencyMs = 0)
+        }
+
+        val result = ApiClient.fetchMetrics(server.apiUrl, token)
         if (result.success && result.body != null) {
             val parsed = SyncPayload.fromApiResponse(
                 apiBody = result.body,
-                serverName = settings.serverName,
+                serverName = server.name,
                 staleAfterSeconds = settings.staleAfterSeconds,
                 nowMs = now,
             )
             val payload = parsed.getOrNull()
             if (payload == null) {
                 val detail = parsed.exceptionOrNull()?.message ?: "invalid response"
-                val error = "Invalid API response: $detail"
-                pushOfflinePayload(
-                    appContext,
-                    SyncPayload.offlinePayload(previousPayload, settings.serverName, settings.staleAfterSeconds, now),
-                )
-                prefs.edit()
-                    .putString(PREF_LAST_RESULT, "error")
-                    .putString(PREF_LAST_ERROR, error)
-                    .putLong(PREF_LAST_LATENCY_MS, result.latencyMs)
-                    .apply()
-                Se1WidgetProvider.updateAll(appContext)
-                return SyncOutcome(false, error, null, null, result.latencyMs, retryable = false)
+                return fail("Invalid API response: $detail", "error", retryable = false, latencyMs = result.latencyMs)
             }
-            pushToWatch(appContext, payload)
+            if (pushToWatch) pushToWatch(appContext, payload)
             prefs.edit()
-                .putString(PREF_LAST_SUCCESS_PAYLOAD, payload)
-                .putLong(PREF_LAST_SYNC_MS, now)
-                .putString(PREF_LAST_RESULT, "online")
-                .putString(PREF_LAST_ERROR, "")
-                .putLong(PREF_LAST_LATENCY_MS, result.latencyMs)
+                .putString(stateKey(server.id, FIELD_PAYLOAD), payload)
+                .putLong(stateKey(server.id, FIELD_SYNC_MS), now)
+                .putString(stateKey(server.id, FIELD_RESULT), "online")
+                .putString(stateKey(server.id, FIELD_ERROR), "")
+                .putLong(stateKey(server.id, FIELD_LATENCY), result.latencyMs)
                 .apply()
             Se1WidgetProvider.updateAll(appContext)
             return SyncOutcome(
                 success = true,
-                message = "Online \u2022 ${result.latencyMs} ms",
+                message = "Online \u2022 ${server.name} \u2022 ${result.latencyMs} ms",
                 payload = payload,
                 summary = MetricsSummary.fromPayload(payload),
                 latencyMs = result.latencyMs,
@@ -111,24 +181,35 @@ object SyncManager {
         }
 
         val error = result.error ?: "Request failed"
-        val offlinePayload = SyncPayload.offlinePayload(
-            lastSuccessPayload = previousPayload,
-            serverName = settings.serverName,
-            staleAfterSeconds = settings.staleAfterSeconds,
-            nowMs = now,
-        )
-        pushOfflinePayload(appContext, offlinePayload)
-        prefs.edit()
-            .putString(PREF_LAST_RESULT, "offline")
-            .putString(PREF_LAST_ERROR, error)
-            .putLong(PREF_LAST_LATENCY_MS, result.latencyMs)
-            .apply()
-        Se1WidgetProvider.updateAll(appContext)
         val retryable = result.httpCode == null || result.httpCode == 429 || result.httpCode >= 500
-        return SyncOutcome(false, error, null, null, result.latencyMs, retryable)
+        return fail(error, "offline", retryable, result.latencyMs)
     }
 
-    /** Read-only connection test that never changes saved settings or the watch cache. */
+    /**
+     * Pushes the active server's cached payload to the watch (used after changing the active
+     * server). Call from a background executor because it may wait briefly for Data Layer.
+     */
+    fun pushActiveToWatch(context: Context) {
+        val appContext = context.applicationContext
+        val server = ServerRepository.activeServer(appContext) ?: return
+        val settings = SettingsStore.load(appContext)
+        val state = loadState(appContext, server.id)
+        val now = System.currentTimeMillis()
+        val payload = when {
+            state.lastSuccessPayload.isNullOrBlank() ->
+                SyncPayload.offlinePayload(null, server.name, settings.staleAfterSeconds, now)
+            state.lastResult == "offline" || state.lastResult == "error" ->
+                SyncPayload.offlinePayload(state.lastSuccessPayload, server.name, settings.staleAfterSeconds, now)
+            else -> SyncPayload.normalizeOnlinePayload(
+                state.lastSuccessPayload,
+                server.name,
+                settings.staleAfterSeconds,
+            )
+        }
+        pushToWatch(appContext, payload)
+    }
+
+    /** Read-only connection test that never changes saved settings, state or the watch cache. */
     fun testConnection(
         apiUrl: String,
         token: String,
@@ -177,10 +258,6 @@ object SyncManager {
             }
         }
         return SyncOutcome(true, message, payload, summary, result.latencyMs, retryable = false)
-    }
-
-    private fun pushOfflinePayload(context: Context, payload: String) {
-        pushToWatch(context, payload)
     }
 
     private fun pushToWatch(context: Context, payload: String) {

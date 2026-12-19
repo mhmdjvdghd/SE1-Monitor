@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SE1 Monitor</string>
-    <string name="status_provider_label">SE1 Server Status</string>
-    <string name="cpu_provider_label">SE1 CPU Usage</string>
-    <string name="ram_provider_label">SE1 RAM Usage</string>
-    <string name="disk_provider_label">SE1 Disk Usage</string>
-    <string name="net_provider_label">SE1 Network Speed</string>
-    <string name="uptime_provider_label">SE1 Uptime</string>
-    <string name="sync_provider_label">SE1 Last Sync</string>
-    <string name="tile_label">SE1 Server</string>
-    <string name="tile_description">Live SE1 server health, CPU, RAM, disk, network and sync status</string>
+    <string name="app_name">Server Monitor</string>
+    <string name="status_provider_label">Server Monitor Status</string>
+    <string name="cpu_provider_label">Server Monitor CPU</string>
+    <string name="ram_provider_label">Server Monitor RAM</string>
+    <string name="disk_provider_label">Server Monitor Disk</string>
+    <string name="net_provider_label">Server Monitor Network</string>
+    <string name="uptime_provider_label">Server Monitor Uptime</string>
+    <string name="sync_provider_label">Server Monitor Last Sync</string>
+    <string name="tile_label">Server Monitor</string>
+    <string name="tile_description">Live server health, CPU, RAM, disk, network and sync status</string>
 </resources>

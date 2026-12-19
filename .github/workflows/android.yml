@@ -162,6 +162,7 @@ jobs:
           assert_contains "$RUNNER_TEMP/companion-manifest.txt" "android.permission.INTERNET" "companion manifest INTERNET permission"
           assert_contains "$RUNNER_TEMP/companion-manifest.txt" "android.appwidget.action.APPWIDGET_UPDATE" "companion home-screen widget receiver"
           assert_contains "$RUNNER_TEMP/companion-manifest.txt" "appwidget.provider" "companion widget provider metadata"
+          assert_contains "$RUNNER_TEMP/companion-manifest.txt" "APPWIDGET_CONFIGURE" "companion widget configure activity"
 
           mkdir -p "$RUNNER_TEMP/out"
           cp "$COMPANION" "$RUNNER_TEMP/out/se1-monitor-companion.apk"

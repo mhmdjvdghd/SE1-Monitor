@@ -132,6 +132,7 @@ private fun buildSe1TileLayout(
         MetricsSnapshot.ServerState.NO_DATA -> TilePalette.MUTED
     }
     val launchAction = launchAppAction(context)
+    val titleText = "${snapshot.serverName.ifBlank { "Server" }} MONITOR"
 
     return materialScope(
         context = context,
@@ -142,7 +143,7 @@ private fun buildSe1TileLayout(
         primaryLayout(
             titleSlot = {
                 text(
-                    text = "SE1 MONITOR".layoutString,
+                    text = titleText.layoutString,
                     color = TilePalette.CYAN.argb,
                 )
             },

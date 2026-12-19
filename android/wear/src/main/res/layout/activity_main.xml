@@ -19,7 +19,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:letterSpacing="0.12"
-            android:text="SE1 MONITOR"
+            android:text="SERVER MONITOR"
             android:textColor="@color/se1_cyan"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -29,7 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="SE1 • Ubuntu VPS"
+            android:text="Server"
             android:textColor="@color/se1_text"
             android:textSize="16sp"
             android:textStyle="bold" />

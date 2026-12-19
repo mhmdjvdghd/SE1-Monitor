@@ -19,7 +19,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:letterSpacing="0.14"
-            android:text="SE1 MONITOR"
+            android:text="SERVER MONITOR"
             android:textColor="@color/se1_cyan"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -28,7 +28,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Ubuntu VPS health on your Galaxy Watch 6"
+            android:text="Multi-server monitoring on your phone, Galaxy Watch &amp; home screen"
             android:textColor="@color/se1_muted"
             android:textSize="13sp" />
 
@@ -129,10 +129,72 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.1"
-                    android:text="SERVER CONFIGURATION"
+                    android:text="SERVERS"
                     android:textColor="@color/se1_muted"
                     android:textSize="11sp"
                     android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/serverSpinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_spinner"
+                    android:spinnerMode="dropdown" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/newServerButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="5dp"
+                        android:layout_weight="1"
+                        android:text="NEW SERVER"
+                        android:textColor="@color/se1_cyan"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        app:strokeColor="@color/se1_cyan" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/deleteServerButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="5dp"
+                        android:layout_weight="1"
+                        android:text="DELETE"
+                        android:textColor="@color/se1_red"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        app:strokeColor="@color/se1_red" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/activeServerText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Active on watch face &amp; tile: —"
+                    android:textColor="@color/se1_muted"
+                    android:textSize="11sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/setActiveButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="6dp"
+                    android:text="USE ON WATCH FACE &amp; TILE"
+                    android:textColor="@color/se1_green"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:strokeColor="@color/se1_green" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -284,7 +346,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:gravity="center"
-            android:text="Token is encrypted with Android Keystore and never logged.\nWatch face data is cached on the watch and marked STALE when old."
+            android:text="Each server's token is encrypted with Android Keystore and never logged.\nAdd one home-screen widget per server; watch face and tile show the active server."
             android:textColor="@color/se1_muted"
             android:textSize="11sp" />
     </LinearLayout>

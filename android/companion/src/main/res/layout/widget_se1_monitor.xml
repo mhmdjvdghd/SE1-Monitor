@@ -14,13 +14,14 @@
         android:orientation="horizontal">
 
         <TextView
+            android:id="@+id/widgetTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.08"
             android:singleLine="true"
-            android:text="SE1 MONITOR"
+            android:text="SERVER MONITOR"
             android:textColor="@color/se1_cyan"
             android:textSize="12sp"
             android:textStyle="bold" />

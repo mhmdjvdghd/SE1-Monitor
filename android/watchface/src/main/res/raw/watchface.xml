@@ -34,7 +34,7 @@
     <PartText x="120" y="38" width="240" height="20">
       <Variant mode="AMBIENT" target="alpha" value="160"/>
       <Text align="CENTER">
-        <Font family="SYNC_TO_DEVICE" size="15" weight="SEMI_BOLD" color="#FF1FE0D0">SE1 MONITOR</Font>
+        <Font family="SYNC_TO_DEVICE" size="14" weight="SEMI_BOLD" color="#FF1FE0D0">SERVER MONITOR</Font>
       </Text>
     </PartText>
 

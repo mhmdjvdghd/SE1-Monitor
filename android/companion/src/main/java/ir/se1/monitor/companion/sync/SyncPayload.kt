@@ -69,6 +69,22 @@ object SyncPayload {
         return root.toString()
     }
 
+    /** Keeps cached metrics but refreshes display metadata (server name, stale threshold). */
+    fun normalizeOnlinePayload(
+        payload: String,
+        serverName: String,
+        staleAfterSeconds: Int,
+    ): String {
+        val root = try {
+            JSONObject(payload)
+        } catch (_: Exception) {
+            return payload
+        }
+        root.put("server", serverName.trim().ifBlank { root.optString("server", "SE1") })
+        root.put("stale_after_seconds", staleAfterSeconds)
+        return root.toString()
+    }
+
     fun serverNameFrom(payload: String?): String =
         if (payload.isNullOrBlank()) MetricsFormat.DEFAULT_SERVER_NAME else {
             try {
