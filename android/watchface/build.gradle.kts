@@ -13,8 +13,8 @@ android {
         applicationId = "ir.se1.monitor.face"
         minSdk = 33
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
     }
 
     signingConfigs {
@@ -31,13 +31,16 @@ android {
 
     buildTypes {
         debug {
-            isMinifyEnabled = false
+            // WFF packages must be resource-only. R8 strips the generated R class
+            // so no classes.dex (code) is packaged into the watch face APK.
+            isMinifyEnabled = true
+            isShrinkResources = false
         }
         release {
             if (hasReleaseKey) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            isMinifyEnabled = false
+            isMinifyEnabled = true
             isShrinkResources = false
         }
     }

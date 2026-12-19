@@ -61,7 +61,27 @@ PY
 
 OUTPUT="$(java -cp "$WORK/wff-validator.jar:$WORK/lib/*" com.samsung.watchface.DWFValidationApplication 1 "$WATCHFACE_XML" 2>&1)"
 echo "$OUTPUT"
-if echo "$OUTPUT" | grep -q "PASSED"; then
-    exit 0
+if ! echo "$OUTPUT" | grep -q "PASSED"; then
+    exit 1
 fi
-exit 1
+
+# Wear OS' runtime validator also requires integer slotId values (0, 1, ...).
+python3 - "$WATCHFACE_XML" <<'PY'
+import re
+import sys
+
+text = open(sys.argv[1], "r", encoding="utf-8").read()
+slots = re.findall(r'<ComplicationSlot\b[^>]*\bslotId="([^"]*)"', text)
+bad = [slot for slot in slots if not slot.isdigit()]
+if not slots:
+    print("ERROR: no ComplicationSlot elements found", file=sys.stderr)
+    sys.exit(1)
+if bad:
+    print(f"ERROR: non-integer slotId values are rejected by Wear OS: {bad}", file=sys.stderr)
+    sys.exit(1)
+if len(slots) > 8:
+    print(f"ERROR: too many ComplicationSlots ({len(slots)} > 8)", file=sys.stderr)
+    sys.exit(1)
+print(f"OK: {len(slots)} integer slotId(s): {', '.join(slots)}")
+PY
+exit 0

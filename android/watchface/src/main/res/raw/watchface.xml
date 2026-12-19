@@ -61,7 +61,7 @@
     </PartText>
 
     <!-- Server status indicator: 1.0=ONLINE (green), 0.5=STALE (amber), 0.0=OFFLINE/NO DATA (red) -->
-    <ComplicationSlot x="150" y="175" width="180" height="32" slotId="status"
+    <ComplicationSlot x="150" y="175" width="180" height="32" slotId="0"
         supportedTypes="RANGED_VALUE" isCustomizable="FALSE" displayName="Server status">
       <DefaultProviderPolicy
           defaultSystemProvider="EMPTY" defaultSystemProviderType="RANGED_VALUE"
@@ -121,7 +121,7 @@
     </ComplicationSlot>
 
     <!-- CPU row -->
-    <ComplicationSlot x="132" y="211" width="216" height="35" slotId="cpu"
+    <ComplicationSlot x="132" y="211" width="216" height="35" slotId="1"
         supportedTypes="RANGED_VALUE" isCustomizable="FALSE" displayName="CPU usage">
       <DefaultProviderPolicy
           defaultSystemProvider="EMPTY" defaultSystemProviderType="RANGED_VALUE"
@@ -159,7 +159,7 @@
     </ComplicationSlot>
 
     <!-- RAM row -->
-    <ComplicationSlot x="132" y="247" width="216" height="35" slotId="ram"
+    <ComplicationSlot x="132" y="247" width="216" height="35" slotId="2"
         supportedTypes="RANGED_VALUE" isCustomizable="FALSE" displayName="RAM usage">
       <DefaultProviderPolicy
           defaultSystemProvider="EMPTY" defaultSystemProviderType="RANGED_VALUE"
@@ -197,7 +197,7 @@
     </ComplicationSlot>
 
     <!-- Disk row -->
-    <ComplicationSlot x="132" y="283" width="216" height="35" slotId="disk"
+    <ComplicationSlot x="132" y="283" width="216" height="35" slotId="3"
         supportedTypes="RANGED_VALUE" isCustomizable="FALSE" displayName="Disk usage">
       <DefaultProviderPolicy
           defaultSystemProvider="EMPTY" defaultSystemProviderType="RANGED_VALUE"
@@ -235,7 +235,7 @@
     </ComplicationSlot>
 
     <!-- Network speed row -->
-    <ComplicationSlot x="132" y="324" width="216" height="27" slotId="net"
+    <ComplicationSlot x="132" y="324" width="216" height="27" slotId="4"
         supportedTypes="SHORT_TEXT" isCustomizable="FALSE" displayName="Network speed">
       <DefaultProviderPolicy
           defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT"
@@ -260,7 +260,7 @@
     </ComplicationSlot>
 
     <!-- Uptime row -->
-    <ComplicationSlot x="132" y="353" width="216" height="27" slotId="uptime"
+    <ComplicationSlot x="132" y="353" width="216" height="27" slotId="5"
         supportedTypes="SHORT_TEXT" isCustomizable="FALSE" displayName="Server uptime">
       <DefaultProviderPolicy
           defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT"
@@ -285,7 +285,7 @@
     </ComplicationSlot>
 
     <!-- Last successful sync row -->
-    <ComplicationSlot x="132" y="382" width="216" height="27" slotId="sync"
+    <ComplicationSlot x="132" y="382" width="216" height="27" slotId="6"
         supportedTypes="SHORT_TEXT" isCustomizable="FALSE" displayName="Last sync">
       <DefaultProviderPolicy
           defaultSystemProvider="EMPTY" defaultSystemProviderType="SHORT_TEXT"

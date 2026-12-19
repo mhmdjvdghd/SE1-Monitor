@@ -142,6 +142,13 @@ jobs:
 
           assert_zip_contains "$WATCHFACE" "res/raw/watchface.xml" "watchface raw XML packaged"
           assert_zip_contains "$WATCHFACE" "xml/watch_face_info.xml" "watchface info XML packaged"
+          if unzip -l "$WATCHFACE" | grep -qF "classes.dex"; then
+            echo "ASSERT FAILED: WFF watch face APK must be resource-only, but classes.dex is present"
+            unzip -l "$WATCHFACE"
+            exit 1
+          else
+            echo "OK: watchface APK is resource-only (no classes.dex)"
+          fi
           "$BT/aapt2" dump xmltree "$WATCHFACE" --file AndroidManifest.xml > "$RUNNER_TEMP/watchface-manifest.txt"
           assert_contains "$RUNNER_TEMP/watchface-manifest.txt" "com.google.wear.watchface.format.version" "WFF manifest property"
           assert_contains "$RUNNER_TEMP/watchface-manifest.txt" "hasCode" "WFF manifest hasCode"
