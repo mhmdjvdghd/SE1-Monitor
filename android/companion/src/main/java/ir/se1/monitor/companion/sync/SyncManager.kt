@@ -8,6 +8,7 @@ import com.google.android.gms.wearable.Wearable
 import ir.se1.monitor.companion.data.SecureTokenStore
 import ir.se1.monitor.companion.data.SettingsStore
 import ir.se1.monitor.companion.network.ApiClient
+import ir.se1.monitor.companion.widget.Se1WidgetProvider
 import ir.se1.monitor.shared.MetricsFormat
 import java.util.concurrent.TimeUnit
 
@@ -87,6 +88,7 @@ object SyncManager {
                     .putString(PREF_LAST_ERROR, error)
                     .putLong(PREF_LAST_LATENCY_MS, result.latencyMs)
                     .apply()
+                Se1WidgetProvider.updateAll(appContext)
                 return SyncOutcome(false, error, null, null, result.latencyMs, retryable = false)
             }
             pushToWatch(appContext, payload)
@@ -97,6 +99,7 @@ object SyncManager {
                 .putString(PREF_LAST_ERROR, "")
                 .putLong(PREF_LAST_LATENCY_MS, result.latencyMs)
                 .apply()
+            Se1WidgetProvider.updateAll(appContext)
             return SyncOutcome(
                 success = true,
                 message = "Online \u2022 ${result.latencyMs} ms",
@@ -120,6 +123,7 @@ object SyncManager {
             .putString(PREF_LAST_ERROR, error)
             .putLong(PREF_LAST_LATENCY_MS, result.latencyMs)
             .apply()
+        Se1WidgetProvider.updateAll(appContext)
         val retryable = result.httpCode == null || result.httpCode == 429 || result.httpCode >= 500
         return SyncOutcome(false, error, null, null, result.latencyMs, retryable)
     }

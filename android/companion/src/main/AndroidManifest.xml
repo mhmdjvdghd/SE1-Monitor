@@ -36,5 +36,18 @@
             </intent-filter>
         </service>
 
+        <receiver
+            android:name="ir.se1.monitor.companion.widget.Se1WidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="ir.se1.monitor.companion.widget.ACTION_SYNC" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/se1_widget_info" />
+        </receiver>
+
     </application>
 </manifest>

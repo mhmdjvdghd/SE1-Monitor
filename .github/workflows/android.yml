@@ -160,6 +160,8 @@ jobs:
           "$BT/aapt2" dump xmltree "$COMPANION" --file AndroidManifest.xml > "$RUNNER_TEMP/companion-manifest.txt"
           assert_contains "$RUNNER_TEMP/companion-manifest.txt" "com.google.android.gms.wearable.MESSAGE_RECEIVED" "companion Data Layer message listener"
           assert_contains "$RUNNER_TEMP/companion-manifest.txt" "android.permission.INTERNET" "companion manifest INTERNET permission"
+          assert_contains "$RUNNER_TEMP/companion-manifest.txt" "android.appwidget.action.APPWIDGET_UPDATE" "companion home-screen widget receiver"
+          assert_contains "$RUNNER_TEMP/companion-manifest.txt" "appwidget.provider" "companion widget provider metadata"
 
           mkdir -p "$RUNNER_TEMP/out"
           cp "$COMPANION" "$RUNNER_TEMP/out/se1-monitor-companion.apk"

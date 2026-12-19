@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SE1 Monitor</string>
+    <string name="widget_label">SE1 Server</string>
+    <string name="widget_description">Live SE1 server health, CPU, RAM, disk, network and sync status on your home screen</string>
 </resources>

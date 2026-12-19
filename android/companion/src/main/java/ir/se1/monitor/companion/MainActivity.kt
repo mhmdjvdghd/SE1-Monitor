@@ -16,6 +16,7 @@ import ir.se1.monitor.companion.sync.MetricsSummary
 import ir.se1.monitor.companion.sync.SyncManager
 import ir.se1.monitor.companion.sync.SyncOutcome
 import ir.se1.monitor.companion.sync.SyncScheduler
+import ir.se1.monitor.companion.widget.Se1WidgetProvider
 import ir.se1.monitor.shared.MetricsFormat
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -154,6 +155,7 @@ class MainActivity : AppCompatActivity() {
             return null
         }
         SettingsStore.save(this, settings)
+        Se1WidgetProvider.updateAll(this)
         updateTokenHint()
         SyncScheduler.schedulePeriodic(this)
         if (showMessage) showMessage("Settings saved", isError = false)
