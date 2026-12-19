@@ -34,7 +34,7 @@
     <PartText x="120" y="38" width="240" height="20">
       <Variant mode="AMBIENT" target="alpha" value="160"/>
       <Text align="CENTER">
-        <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#FF1FE0D0">SE1 MONITOR</Font>
+        <Font family="SYNC_TO_DEVICE" size="15" weight="SEMI_BOLD" color="#FF1FE0D0">SE1 MONITOR</Font>
       </Text>
     </PartText>
 
@@ -42,7 +42,7 @@
     <DigitalClock x="0" y="0" width="480" height="480">
       <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="60" y="58" width="360" height="92" alpha="255">
         <Variant mode="AMBIENT" target="alpha" value="0"/>
-        <Font family="SYNC_TO_DEVICE" size="78" weight="BOLD" color="#FFFFFFFF"/>
+        <Font family="SYNC_TO_DEVICE" size="78" weight="SEMI_BOLD" color="#FFFFFFFF"/>
       </TimeText>
       <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="60" y="58" width="360" height="92" alpha="0">
         <Variant mode="AMBIENT" target="alpha" value="235"/>
@@ -82,7 +82,7 @@
             </PartDraw>
             <PartText x="64" y="1" width="96" height="30">
               <Text align="START">
-                <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#FF2EE6A6">
+                <Font family="SYNC_TO_DEVICE" size="20" weight="SEMI_BOLD" color="#FF2EE6A6">
                   <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
                 </Font>
               </Text>
@@ -96,7 +96,7 @@
             </PartDraw>
             <PartText x="64" y="1" width="96" height="30">
               <Text align="START">
-                <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#FFFFC857">
+                <Font family="SYNC_TO_DEVICE" size="20" weight="SEMI_BOLD" color="#FFFFC857">
                   <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
                 </Font>
               </Text>
@@ -110,7 +110,7 @@
             </PartDraw>
             <PartText x="64" y="1" width="96" height="30">
               <Text align="START">
-                <Font family="SYNC_TO_DEVICE" size="20" weight="BOLD" color="#FFFF5C5C">
+                <Font family="SYNC_TO_DEVICE" size="20" weight="SEMI_BOLD" color="#FFFF5C5C">
                   <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
                 </Font>
               </Text>
@@ -137,7 +137,7 @@
         </PartText>
         <PartText x="128" y="-2" width="88" height="28">
           <Text align="END">
-            <Font family="SYNC_TO_DEVICE" size="24" weight="BOLD" color="#FFE6F2F5">
+            <Font family="SYNC_TO_DEVICE" size="24" weight="SEMI_BOLD" color="#FFE6F2F5">
               <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
             </Font>
           </Text>
@@ -175,7 +175,7 @@
         </PartText>
         <PartText x="128" y="-2" width="88" height="28">
           <Text align="END">
-            <Font family="SYNC_TO_DEVICE" size="24" weight="BOLD" color="#FFE6F2F5">
+            <Font family="SYNC_TO_DEVICE" size="24" weight="SEMI_BOLD" color="#FFE6F2F5">
               <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
             </Font>
           </Text>
@@ -213,7 +213,7 @@
         </PartText>
         <PartText x="128" y="-2" width="88" height="28">
           <Text align="END">
-            <Font family="SYNC_TO_DEVICE" size="24" weight="BOLD" color="#FFE6F2F5">
+            <Font family="SYNC_TO_DEVICE" size="24" weight="SEMI_BOLD" color="#FFE6F2F5">
               <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
             </Font>
           </Text>

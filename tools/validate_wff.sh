@@ -83,5 +83,17 @@ if len(slots) > 8:
     print(f"ERROR: too many ComplicationSlots ({len(slots)} > 8)", file=sys.stderr)
     sys.exit(1)
 print(f"OK: {len(slots)} integer slotId(s): {', '.join(slots)}")
+
+# Google's Wear OS runtime validator rejects weight="BOLD" (SEMI_BOLD is valid).
+allowed_weights = {
+    "THIN", "ULTRA_LIGHT", "EXTRA_LIGHT", "LIGHT", "NORMAL", "MEDIUM",
+    "SEMI_BOLD", "ULTRA_BOLD", "EXTRA_BOLD", "BLACK", "EXTRA_BLACK",
+}
+weights = re.findall(r'\bweight="([^"]+)"', text)
+bad_weights = sorted({w for w in weights if w not in allowed_weights})
+if bad_weights:
+    print(f"ERROR: font weight value(s) rejected by Wear OS runtime: {bad_weights}", file=sys.stderr)
+    sys.exit(1)
+print(f"OK: {len(weights)} font weight(s) valid")
 PY
 exit 0
