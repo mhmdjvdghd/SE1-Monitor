@@ -155,6 +155,8 @@ jobs:
           "$BT/aapt2" dump xmltree "$WEAR" --file AndroidManifest.xml > "$RUNNER_TEMP/wear-manifest.txt"
           assert_contains "$RUNNER_TEMP/wear-manifest.txt" "ACTION_COMPLICATION_UPDATE_REQUEST" "wear complication service action"
           assert_contains "$RUNNER_TEMP/wear-manifest.txt" "com.google.android.gms.wearable.DATA_CHANGED" "wear Data Layer listener"
+          assert_contains "$RUNNER_TEMP/wear-manifest.txt" "androidx.wear.tiles.action.BIND_TILE_PROVIDER" "wear tile service action"
+          assert_contains "$RUNNER_TEMP/wear-manifest.txt" "Se1TileService" "wear SE1 tile service"
           "$BT/aapt2" dump xmltree "$COMPANION" --file AndroidManifest.xml > "$RUNNER_TEMP/companion-manifest.txt"
           assert_contains "$RUNNER_TEMP/companion-manifest.txt" "com.google.android.gms.wearable.MESSAGE_RECEIVED" "companion Data Layer message listener"
           assert_contains "$RUNNER_TEMP/companion-manifest.txt" "android.permission.INTERNET" "companion manifest INTERNET permission"

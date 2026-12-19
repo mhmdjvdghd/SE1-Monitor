@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static tile preview used in the Wear OS tile picker. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp"
+    android:height="192dp"
+    android:viewportWidth="192"
+    android:viewportHeight="192">
+    <path
+        android:fillColor="#FF070A0C"
+        android:pathData="M0,0h192v192h-192z" />
+    <path
+        android:fillColor="#FF1FE0D0"
+        android:pathData="M66,32h60v4h-60z" />
+    <path
+        android:fillColor="#FF2EE6A6"
+        android:pathData="M74,52a5,5 0 1,0 10,0a5,5 0 1,0 -10,0M96,48h28v8h-28z" />
+    <path
+        android:fillColor="#FFE6F2F5"
+        android:pathData="M46,76h38v6h-38zM106,76h40v6h-40zM46,92h34v6h-34zM106,92h34v6h-34zM46,108h36v6h-36zM106,108h20v6h-20z" />
+    <path
+        android:fillColor="#FF8FA6AD"
+        android:pathData="M52,134h88v5h-88z" />
+    <path
+        android:fillColor="#FF1FE0D0"
+        android:pathData="M130,152h36a14,14 0 0,1 0,28h-36a14,14 0 0,1 0,-28z" />
+</vector>

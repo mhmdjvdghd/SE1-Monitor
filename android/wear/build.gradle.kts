@@ -16,8 +16,8 @@ android {
         applicationId = "ir.se1.monitor"
         minSdk = 30
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.2.0"
     }
 
     signingConfigs {
@@ -65,6 +65,10 @@ dependencies {
     implementation(project(":shared"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.wear.watchface.complications.data.source.ktx)
+    implementation(libs.androidx.wear.tiles)
+    implementation(libs.androidx.wear.protolayout)
+    implementation(libs.androidx.wear.protolayout.material3)
+    implementation(libs.guava.android)
     implementation(libs.playservices.wearable)
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)

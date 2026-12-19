@@ -2,6 +2,7 @@ package ir.se1.monitor.wear
 
 import android.content.ComponentName
 import android.util.Log
+import androidx.wear.tiles.TileService
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
 import com.google.android.gms.wearable.DataEventBuffer
 import com.google.android.gms.wearable.DataMapItem
@@ -15,6 +16,7 @@ import ir.se1.monitor.wear.complications.StatusComplicationService
 import ir.se1.monitor.wear.complications.SyncComplicationService
 import ir.se1.monitor.wear.complications.UptimeComplicationService
 import ir.se1.monitor.wear.metrics.WatchMetricsStore
+import ir.se1.monitor.wear.tile.Se1TileService
 
 /** Receives fresh metrics from the phone companion over Wearable Data Layer. */
 class WearDataListenerService : WearableListenerService() {
@@ -39,7 +41,16 @@ class WearDataListenerService : WearableListenerService() {
         }
         if (changed) {
             notifyComplicationProviders()
-            Log.i(TAG, "Updated cached metrics and requested complication refresh")
+            notifyTile()
+            Log.i(TAG, "Updated cached metrics and requested complication/tile refresh")
+        }
+    }
+
+    private fun notifyTile() {
+        try {
+            TileService.getUpdater(this).requestUpdate(Se1TileService::class.java)
+        } catch (error: Exception) {
+            Log.w(TAG, "Tile update request failed: ${error.message}")
         }
     }
 
